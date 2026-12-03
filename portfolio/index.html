@@ -269,7 +269,7 @@
             <ul class="chips">
               <li class="chip chip--used" title="Used in all three projects">Python</li>
               <li class="chip chip--used" title="Used in all three projects">Pandas</li>
-              <li class="chip chip--used" title="Used in the Maxwell–Boltzmann and Gold projects">NumPy</li>
+              <li class="chip chip--used" title="Used in all three projects">NumPy</li>
               <li class="chip chip--used" title="Used in all three projects">Matplotlib</li>
               <li class="chip">SQL</li>
             </ul>
@@ -281,11 +281,11 @@
               <h3>Machine Learning</h3>
             </header>
             <ul class="chips">
-              <li class="chip chip--used" title="Maxwell–Boltzmann: √T regression model">Linear Regression</li>
+              <li class="chip chip--used" title="Maxwell–Boltzmann and Energy &amp; CO₂ projects">Linear Regression</li>
               <li class="chip chip--used" title="Maxwell–Boltzmann: model comparison with cross-validation">Logistic Regression</li>
               <li class="chip chip--used" title="Maxwell–Boltzmann and Gold projects">K-Means Clustering</li>
               <li class="chip chip--used" title="Maxwell–Boltzmann: PCA of sample statistics">Principal Component Analysis (PCA)</li>
-              <li class="chip chip--used" title="Silhouette, Davies–Bouldin, MAE, RMSE, MAPE, cross-validation">Model Evaluation</li>
+              <li class="chip chip--used" title="Silhouette, Davies–Bouldin, R², MAE, RMSE, MAPE, cross-validation, hyperparameter tuning">Model Evaluation</li>
               <li class="chip chip--used" title="√T feature, log returns, rolling volatility">Feature Engineering</li>
               <li class="chip chip--used" title="ADF, Shapiro–Wilk, standard errors, Q-Q plots">Statistical Analysis</li>
             </ul>
@@ -554,19 +554,19 @@
           </div>
         </article>
 
-        <!-- ===== Project 3: Energy Data ===== -->
+        <!-- ===== Project 3: Energy & CO2 ===== -->
         <article class="project reveal" id="project-energy" aria-labelledby="p3-title">
           <header class="project-head">
             <p class="project-num mono">P/03</p>
             <div>
               <ul class="tags" aria-label="Project category">
-                <li class="tag tag--accent">Energy analytics</li>
-                <li class="tag">Data quality</li>
-                <li class="tag tag--status">In progress</li>
+                <li class="tag tag--accent">Regression</li>
+                <li class="tag">Feature importance</li>
+                <li class="tag">Energy &amp; sustainability</li>
               </ul>
-              <h3 id="p3-title" class="project-title">Global Energy Data Analysis</h3>
+              <h3 id="p3-title" class="project-title">Energy &amp; CO₂: what drives a country's emissions?</h3>
               <p class="project-summary">
-                An energy consumption analysis built on Our World in Data's global energy dataset. The repository currently covers the first stage of the work: loading the data and auditing its quality before any modelling.
+                Using global sustainable-energy data for 176 countries from 2000 to 2020, I built and tuned regression models to predict national CO₂ emissions and identify which energy and economic factors matter most.
               </p>
             </div>
           </header>
@@ -574,31 +574,47 @@
           <div class="project-body">
             <div class="project-text">
               <section class="pblock">
-                <h4>Why it matters</h4>
-                <p>Energy consumption data supports decisions on the energy transition, demand planning and policy. Before using it for those decisions, an analyst needs to understand its coverage and gaps, especially in a dataset that spans more than a century and hundreds of countries and regions.</p>
+                <h4>Problem</h4>
+                <p>Which indicators best predict a country's CO₂ emissions, and which regression model generalises best? Knowing the main drivers of emissions matters for energy-transition planning and policy, where effort has to go where it has the most effect.</p>
               </section>
 
               <section class="pblock">
                 <h4>Data</h4>
-                <p><code>owid-energy-data.csv</code>: one row per country or region per year, with 130 columns covering population, GDP, and consumption, production, electricity and share metrics for each energy source (coal, oil, gas, nuclear, solar, wind, hydro, biofuels and more).</p>
+                <p><code>global-data-on-sustainable-energy.csv</code>: <strong>3,649 country-year rows</strong> and 21 columns, including access to electricity, electricity generated from fossil fuels, nuclear and renewables, energy intensity, renewable share and GDP. The target is CO₂ emissions in kilotonnes.</p>
               </section>
 
               <section class="pblock">
-                <h4>Work so far</h4>
+                <h4>Methodology</h4>
                 <ol class="steps">
-                  <li>Loaded the dataset with pandas and reviewed its 130 columns.</li>
-                  <li>Counted missing values per column, sorted them, and plotted the distribution of missingness.</li>
-                  <li>Found <strong>1,988,709 missing cells</strong> in total. Coverage varies widely between columns, which will drive feature selection and how the data is filtered.</li>
+                  <li>Missing-value analysis. I dropped the two columns with more than 50% missing values and filled the remaining gaps with column medians.</li>
+                  <li>Renamed features, label-encoded the categorical columns and analysed correlations between features.</li>
+                  <li>Ranked feature importance with a Random Forest.</li>
+                  <li>Trained Linear Regression, Decision Tree and Random Forest regressors on an 80/20 split and tuned them with <code>RandomizedSearchCV</code>.</li>
+                  <li>Evaluated with RMSE, MAE and R², 5-fold cross-validation, and a train-vs-test gap check for over- and underfitting.</li>
                 </ol>
               </section>
 
-              <p class="status-note">
-                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                Status: exploratory stage. Feature selection, modelling and evaluation are not in the repository yet, so no results are reported here.
-              </p>
+              <section class="pblock">
+                <h4>Key findings</h4>
+                <ul class="findings">
+                  <li><span class="stat mono">87%</span><span>Share of the Random Forest's feature importance taken by <em>electricity from fossil fuels (TWh)</em>. The next feature, renewable capacity per capita, scored 3.6%.</span></li>
+                  <li><span class="stat mono">0.998</span><span>Test R² of the tuned Random Forest on the hold-out split (RMSE 21,234 kt), ahead of the Decision Tree (0.996) and Linear Regression (0.960).</span></li>
+                  <li><span class="stat mono">5-fold CV</span><span>Cross-validation told a different story. Errors were much higher (RMSE 232k–474k kt), and <strong>Linear Regression had the lowest CV error</strong>. The Decision Tree's training RMSE of 0 shows it memorised the training data.</span></li>
+                </ul>
+              </section>
+
+              <details class="pblock limits">
+                <summary>Limitations</summary>
+                <ul>
+                  <li>Rows are country-years, so a random split places the same country in both train and test. This probably explains why the hold-out scores are so much better than cross-validation.</li>
+                  <li>Missing values were filled with medians, including 428 missing values of the CO₂ target.</li>
+                  <li>SVR was left out because it was too slow to train on the available hardware.</li>
+                </ul>
+              </details>
 
               <ul class="chips chips--sm" aria-label="Technologies used">
-                <li class="chip">Python</li><li class="chip">pandas</li><li class="chip">Matplotlib</li><li class="chip">Seaborn</li><li class="chip">Jupyter</li>
+                <li class="chip">Python</li><li class="chip">pandas</li><li class="chip">NumPy</li><li class="chip">scikit-learn</li>
+                <li class="chip">Matplotlib</li><li class="chip">Seaborn</li><li class="chip">Jupyter</li>
               </ul>
 
               <div class="project-actions">
@@ -609,28 +625,31 @@
               </div>
             </div>
 
-            <!-- Fallback panel: dataset profile (the repo's single chart has unreadable labels, so it is not reproduced) -->
-            <div class="data-panel" role="group" aria-label="Dataset profile">
-              <div class="fig-header">
-                <span class="fig-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="fig-title">owid-energy-data.csv · profile</span>
-              </div>
-              <dl class="data-stats">
-                <div><dt>Rows</dt><dd class="mono">23,232</dd></div>
-                <div><dt>Columns</dt><dd class="mono">130</dd></div>
-                <div><dt>Years</dt><dd class="mono">1900–2025</dd></div>
-                <div><dt>Missing cells</dt><dd class="mono">1,988,709</dd></div>
-              </dl>
-              <div class="missing-meter" aria-hidden="true">
-                <div class="missing-meter-bar"><span style="width:65.8%"></span></div>
-                <div class="missing-meter-labels mono"><span>65.8% missing</span><span>34.2% observed</span></div>
-              </div>
-              <p class="sr-only">About 65.8 percent of all cells in the dataset are missing.</p>
-              <pre class="code-snippet mono" aria-label="Code excerpt from the notebook"><code><span class="tok-c"># Energy_data.ipynb</span>
-data = pd.read_csv(<span class="tok-s">'owid-energy-data.csv'</span>)
-missing = data.isnull().sum()
-missing = missing[missing &gt; <span class="tok-n">0</span>].sort_values()
-missing.sum()   <span class="tok-c"># 1988709</span></code></pre>
+            <div class="gallery" data-gallery>
+              <figure class="gallery-main">
+                <button class="gallery-zoom" type="button" aria-label="Enlarge chart">
+                  <img src="assets/img/projects/energy-feature-importance.webp" width="1000" height="500" loading="lazy" decoding="async"
+                       alt="Horizontal bar chart of Random Forest feature importance: electricity from fossil fuels dominates at about 0.87, all other features are below 0.04.">
+                </button>
+                <figcaption>Random Forest feature importance: fossil-fuel electricity dominates.</figcaption>
+              </figure>
+              <ul class="gallery-thumbs" aria-label="More charts from this project">
+                <li><button type="button" class="is-active" aria-pressed="true"
+                  data-src="assets/img/projects/energy-feature-importance.webp" data-w="1000" data-h="500"
+                  data-alt="Horizontal bar chart of Random Forest feature importance: electricity from fossil fuels dominates at about 0.87, all other features are below 0.04."
+                  data-caption="Random Forest feature importance: fossil-fuel electricity dominates.">
+                  <img src="assets/img/projects/energy-feature-importance.webp" alt="" width="1000" height="500" loading="lazy"><span class="sr-only">Feature importance chart</span></button></li>
+                <li><button type="button" aria-pressed="false"
+                  data-src="assets/img/projects/energy-model-comparison.webp" data-w="889" data-h="490"
+                  data-alt="Bar chart of test RMSE after tuning: Linear Regression 107,212, Decision Tree 35,389, Random Forest 21,234."
+                  data-caption="Test RMSE after hyperparameter tuning (hold-out split).">
+                  <img src="assets/img/projects/energy-model-comparison.webp" alt="" width="889" height="490" loading="lazy"><span class="sr-only">Model comparison chart</span></button></li>
+                <li><button type="button" aria-pressed="false"
+                  data-src="assets/img/projects/energy-correlation.webp" data-w="1200" data-h="1141"
+                  data-alt="Correlation heatmap of the 18 features, showing strong correlations between electricity from fossil fuels, nuclear and renewables, and between access to electricity and clean cooking fuels."
+                  data-caption="Feature correlation matrix.">
+                  <img src="assets/img/projects/energy-correlation.webp" alt="" width="1200" height="1141" loading="lazy"><span class="sr-only">Correlation heatmap</span></button></li>
+              </ul>
             </div>
           </div>
         </article>

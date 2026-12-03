@@ -46,9 +46,9 @@ All project text, numbers and charts come from these notebooks:
 
 - [Maxwell-Boltzman-Distribution](https://github.com/ghaflareda-ds/Maxwell-Boltzman-Distribution): `Maxwell Boltzman Distribution.ipynb`
 - [gold_forecast_yahoo_finance](https://github.com/ghaflareda-ds/gold_forecast_yahoo_finance): `Gold Forecast.ipynb`, `README.md`
-- [Energy-data](https://github.com/ghaflareda-ds/Energy-data): `Energy_data.ipynb` (in progress)
+- [Energy-data](https://github.com/ghaflareda-ds/Energy-data): `Energy_data.ipynb`
 
-When a project changes, for example when modelling is added to Energy-data, update its card in `index.html` and re-export the charts to `assets/img/projects/` as `.webp`.
+When a project changes, update its card in `index.html` and re-export the charts to `assets/img/projects/` as `.webp`.
 
 ## Deploy
 
