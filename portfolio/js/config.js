@@ -9,7 +9,7 @@
  *   cvUrl    e.g. "assets/cv/Reda-Ghafla-CV.pdf"  (put the PDF in assets/cv/)
  */
 window.PORTFOLIO_CONFIG = {
-  email: "",
+  email: "ghaflareda@gmail.com",
   linkedin: "",
   cvUrl: ""
 };
